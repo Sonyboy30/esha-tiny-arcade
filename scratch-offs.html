@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#eeacc8"><title>The Good Mood Scratch-Off</title>
+<style>
+:root{--ink:#4d263c;--rim:#5e3249;--paper:#fff4cc;--pink:#f6b8ce;font-family:system-ui,sans-serif;color:var(--ink);background:#f6c8d6}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:19px 12px 25px;background:radial-gradient(ellipse at 75% 0,#fae8b9,transparent 69%),#efbad2}main{width:min(100%,530px);background:var(--paper);border:2px solid var(--rim);border-radius:21px;overflow:hidden;box-shadow:6px 7px var(--rim)}header{display:flex;justify-content:space-between;gap:8px;background:var(--pink);border-bottom:2px solid var(--rim);padding:12px 14px;font:750 .75rem/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}header span:last-child{text-align:right}.content{padding:18px clamp(13px,5vw,24px) 21px;text-align:center}h1,h2,p{margin:0}h1{font:800 clamp(2.4rem,9vw,3.65rem)/.96 Georgia,serif;letter-spacing:-.065em;text-wrap:balance;margin:0 auto;max-width:12ch}p{line-height:1.4}.sub{max-width:36ch;margin:10px auto;color:#6e4a5b}.counter{font:750 .78rem/1.4 ui-monospace,monospace;margin:10px 0 7px;text-transform:uppercase;color:#77425b}
+.card{position:relative;isolation:isolate;aspect-ratio:2/1.06;background:#fff9e6;border:2px solid var(--rim);border-radius:13px;overflow:hidden;display:grid;place-items:center}.prize{padding:11px;position:relative}.prize span{display:block;font-size:clamp(1.45rem,7vw,2.65rem);line-height:1.1}.prize h2{font:800 clamp(1.04rem,5vw,1.8rem)/1.02 Georgia,serif;margin:4px auto}.prize p{font-size:clamp(.75rem,3vw,.92rem);max-width:38ch;margin:4px auto}.cover{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .24s}.cover.finished{opacity:0;pointer-events:none}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:11px}button{min-height:44px;padding:7px 10px;border:1.5px solid var(--rim);border-radius:9px;background:#fff9e6;color:var(--ink);font:750 .86rem system-ui,sans-serif;cursor:pointer}button.primary{background:var(--pink);box-shadow:2px 2px var(--rim)}button:disabled{opacity:.5;cursor:default}button:focus-visible{outline:3px solid #ad416f;outline-offset:2px}.note{background:#f8d5df;border:1.5px dashed var(--rim);border-radius:10px;padding:10px;margin-top:14px}.note p{margin-top:4px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.dots{display:flex;justify-content:center;gap:6px;margin-top:11px}.dots i{display:block;width:10px;height:10px;border:1px solid var(--rim);border-radius:50%;background:#fffaf0}.dots i[data-open=true]{background:#a84474}@media(prefers-reduced-motion:reduce){.cover{transition:none}}
+</style></head><body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a><main><header><span>✦ Good Mood Bureau</span><span id="owner">Complimentary ticket</span></header><div class="content">
+<h1>The Good Mood Scratch-Off</h1><p class="sub">Scratch with your finger to see what you won. The prizes are ridiculous and management refuses to apologize.</p>
+<p id="counter" class="counter"></p>
+<div class="card"><div class="prize" id="prize"><span id="icon" aria-hidden="true"></span><h2 id="title"></h2><p id="message"></p></div><canvas id="cover" class="cover" width="480" height="254" aria-label="Scratch here with a finger or mouse"></canvas></div>
+<div class="actions"><button id="prev">Previous</button><button class="primary" id="reveal">Reveal without scratching</button><button id="next">Next card</button></div>
+<div id="dots" class="dots" aria-hidden="true"></div><p class="sr" id="status" role="status"></p>
+<section class="note" id="note" hidden><strong>One last thing, <span id="name">friend</span>.</strong><p>I’d hang out with you even if the prize was just sitting in the car doing absolutely nothing. That’s probably the best prize anyway. ♡</p></section>
+</div></main><script>
+const get=id=>document.getElementById(id);
+const raw=new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const name=raw&&/^[\p{L}][\p{L} .'-]{0,23}$/u.test(raw)?raw:'';
+if(name){get('owner').textContent='Issued to: '+name;get('name').textContent=name;}
+const cards=[
+  ['🎤','One free dramatic rant','You get the floor. I’ll add a gasp in all the right places.'],
+  ['🍟','Official permission to get fries','I would like one fry. One is a flexible number.'],
+  ['👑','Crown for doing the bare minimum','Wear it while accomplishing a grand total of whatever you feel like.'],
+  ['🐥','A very tiny hype squad','They rehearsed all morning. They only know how to say “you got this.”'],
+  ['🛋️','One guilt-free do-nothing hour','Your only appointment is with a blanket. It asked for you by name.'],
+  ['💌','An honorable mention','For being the kind of person I keep making tiny websites for.']
+];
+const opened=new Set(), canvas=get('cover'), ctx=canvas.getContext('2d',{willReadFrequently:true});
+const dots=cards.map(()=>{const dot=document.createElement('i');get('dots').append(dot);return dot;});
+const strokes=cards.map(()=>null);
+let index=0, pointer=null, previous=null;
+function cover(){
+  const w=canvas.width,h=canvas.height;
+  ctx.globalCompositeOperation='source-over';
+  const paint=ctx.createLinearGradient(0,0,w,h);paint.addColorStop(0,'#bca8d5');paint.addColorStop(.5,'#ece0f0');paint.addColorStop(1,'#cdafd1');
+  ctx.fillStyle=paint;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#f8f1fb';
+  for(let i=0;i<95;i++){ctx.beginPath();ctx.arc((i*67+11)%w,(i*i*13+7)%h,(i%3+1)*.7,0,Math.PI*2);ctx.fill();}
+  ctx.textAlign='center';ctx.fillStyle='#59385e';ctx.font='800 30px Georgia';ctx.fillText('✦  Scratch here  ✦',w/2,h/2+6);
+  if(strokes[index])ctx.putImageData(strokes[index],0,0);
+}
+function render(){
+  const [icon,title,line]=cards[index];
+  get('icon').textContent=icon;get('title').textContent=title;get('message').textContent=line;
+  get('counter').textContent='Card '+(index+1)+' of '+cards.length+' · '+opened.size+' revealed';
+  get('prev').disabled=index===0;get('next').disabled=index===cards.length-1;
+  const done=opened.has(index);
+  canvas.classList.toggle('finished',done);canvas.setAttribute('aria-hidden',String(done));
+  get('prize').setAttribute('aria-hidden',String(!done));get('reveal').disabled=done;
+  get('reveal').textContent=done?'Prize revealed':'Reveal without scratching';
+  dots.forEach((dot,position)=>{dot.dataset.open=String(opened.has(position));});
+  get('note').hidden=opened.size!==cards.length;
+  if(!done)cover();
+}
+function coords(event){const r=canvas.getBoundingClientRect();return [(event.clientX-r.left)*canvas.width/r.width,(event.clientY-r.top)*canvas.height/r.height];}
+function rub(start,end){
+  ctx.globalCompositeOperation='destination-out';ctx.lineWidth=40;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...start);ctx.lineTo(...end);ctx.stroke();
+}
+function reveal(){
+  opened.add(index);strokes[index]=null;
+  get('status').textContent='You won: '+cards[index][1]+'. '+cards[index][2]+(opened.size===cards.length?' The last note is open.':'');
+  render();
+}
+canvas.addEventListener('pointerdown',event=>{
+  if(pointer!==null||event.button!==0||opened.has(index))return;
+  pointer=event.pointerId;canvas.setPointerCapture(pointer);previous=coords(event);rub(previous,[previous[0]+.1,previous[1]]);
+});
+canvas.addEventListener('pointermove',event=>{
+  if(event.pointerId!==pointer)return;
+  const point=coords(event);rub(previous,point);previous=point;
+});
+function finishRub(event){
+  if(pointer!==event.pointerId)return;
+  pointer=null;
+  const frame=ctx.getImageData(0,0,canvas.width,canvas.height);
+  let clear=0,total=0;
+  for(let y=7;y<canvas.height;y+=9)for(let x=7;x<canvas.width;x+=9){total++;if(frame.data[(y*canvas.width+x)*4+3]<40)clear++;}
+  if(clear/total>.25)reveal();
+  else strokes[index]=frame;
+}
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,finishRub));
+function turn(step){if(pointer!==null)return;index+=step;get('status').textContent='';render();}
+get('prev').addEventListener('click',()=>turn(-1));get('next').addEventListener('click',()=>turn(1));
+get('reveal').addEventListener('click',()=>{if(pointer===null)reveal();});
+render();
+</script></body></html>

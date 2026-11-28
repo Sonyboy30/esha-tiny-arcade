@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#21183c">
+<title>Esha’s Tiny Arcade</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#fcf2e9;background:#21183c}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 55% 0,#473260,transparent 48rem)}
+main{width:min(69rem,100% - 2rem);margin:auto;padding:clamp(2rem,7vw,5rem) 0 2rem}
+header{border-bottom:1px solid #ffffff38;padding-bottom:2rem;margin-bottom:1.6rem}
+.kicker{color:#f3bc81;font-size:.875rem;text-transform:uppercase;letter-spacing:.18em;font-weight:700}
+h1{font:400 clamp(2.8rem,8vw,6rem)/.98 Georgia,serif;letter-spacing:-.065em;margin:.6rem 0 1rem}
+header p{margin:.5rem 0 1.25rem;color:#eee0f5;font-size:1.1rem}
+button{border:0;border-radius:2rem;background:#ffce97;color:#2e2039;font:700 1rem system-ui;padding:.7rem 1.1rem;cursor:pointer}
+.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem;list-style:none;padding:0}
+.catalog li{display:flex}
+.card{width:100%;display:flex;flex-direction:column;gap:.65rem;min-height:10rem;padding:1.1rem;background:#33264f;border:1px solid #ffffff36;border-radius:1rem;color:inherit;text-decoration:none}
+.card:hover,.card:focus-visible{background:#453664;border-color:var(--accent)}
+:focus-visible{outline:3px solid #ffce97;outline-offset:4px}
+.icon{width:2.55rem;height:2.55rem;display:grid;place-items:center;background:var(--accent);border-radius:.7rem;font-size:1.4rem}
+.title{font:700 1.2rem Georgia,serif}
+.desc{font-size:.94rem;line-height:1.45;color:#ebdef3}
+</style>
+</head>
+<body><main>
+<header>
+  <div class="kicker">Made for Esha</div>
+  <h1>Esha’s Tiny Arcade</h1>
+  <p>Pick a game for whatever kind of day you’re having.</p>
+  <button id="surprise" type="button">Surprise me</button>
+</header>
+<ul class="catalog" aria-label="Games" id="catalog"></ul>
+<noscript><p>Turn on JavaScript to choose and play a game.</p></noscript>
+</main>
+<script src="games.js"></script>
+<script>
+const catalog = document.querySelector('#catalog');
+const surprise = document.querySelector('#surprise');
+
+for (const game of games) {
+  const item = document.createElement('li');
+  const link = document.createElement('a');
+  link.className = 'card';
+  link.href = game.url;
+  link.style.setProperty('--accent', game.accent);
+
+  const icon = document.createElement('span');
+  icon.className = 'icon';
+  icon.textContent = game.icon;
+  icon.setAttribute('aria-hidden', 'true');
+
+  const title = document.createElement('span');
+  title.className = 'title';
+  title.textContent = game.title;
+
+  const description = document.createElement('span');
+  description.className = 'desc';
+  description.textContent = game.description;
+
+  link.append(icon, title, description);
+  item.append(link);
+  catalog.append(item);
+}
+
+surprise.disabled = games.length === 0;
+surprise.addEventListener('click', () => {
+  window.location.assign(games[Math.floor(Math.random() * games.length)].url);
+});
+</script>
+</body></html>

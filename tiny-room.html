@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiny Room, Big Opinions</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fce9dc;color:#4b2834;font:1rem/1.4 system-ui;padding:1rem}main{width:min(100%,44rem);margin:auto}
+a{color:inherit}h1{font:400 clamp(2.1rem,7vw,4.2rem)/1 Georgia,serif;margin:1rem 0 .5rem}
+button{font:700 1rem/1.2 system-ui;color:inherit;background:#fff6e9;border:1px solid #64384a;border-radius:.55rem;padding:.55rem .7rem;cursor:pointer;min-height:44px}
+button[aria-pressed=true]{color:white;background:#773c56}
+:focus-visible{outline:3px solid #1f5f68;outline-offset:3px}
+.room{border:6px solid #773c56;border-radius:.8rem;padding:clamp(.45rem,2.2vw,1rem);background:linear-gradient(#efc4c9 64%,#daad83 64%);box-shadow:0 5px #a76879}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(4.2rem,13vw));gap:.5rem}
+.slot{border-style:dashed;background:#fff2;text-align:center;display:grid;place-content:center;padding:.1rem}
+.slot span{font-size:clamp(1.35rem,5.8vw,2.8rem);line-height:1.12}
+.slot small{font-size:.8rem;font-weight:600;line-height:1.1}
+.tray,.actions{display:flex;flex-wrap:wrap;gap:.45rem;margin:1rem 0}
+#opinion{min-height:3.3rem;margin:.7rem 0;background:#fff6e9;padding:.65rem .8rem;border-radius:.5rem}
+</style>
+</head>
+<body><main>
+<a href="index.html">All games</a>
+<h1>Tiny Room, Big Opinions</h1>
+<p>Pick an object, then tap a spot. Put objects together to hear what the tenants think.</p>
+<div class="room"><div class="slots" id="slots" aria-label="Room layout"></div></div>
+<div class="tray" id="tray" aria-label="Objects"></div>
+<p id="opinion" role="status">Give the frog an armchair and see what happens.</p>
+<div class="actions"><button id="save">Save postcard</button><button id="reset">Reset room</button></div>
+</main>
+<script>
+const pieces = [
+  {name:'Frog', icon:'🐸'}, {name:'Armchair', icon:'🪑'}, {name:'Cat', icon:'🐈'},
+  {name:'Lamp', icon:'💡'}, {name:'Plant', icon:'🪴'}, {name:'Tea', icon:'☕'}
+];
+const places = ['Left shelf','Middle shelf','Right shelf','Left floor','Middle floor','Right floor'];
+const layout = places.map(() => []);
+const slots = document.querySelector('#slots');
+const tray = document.querySelector('#tray');
+const opinion = document.querySelector('#opinion');
+let selected = null;
+
+const slotButtons = places.map((place, index) => {
+  const button = document.createElement('button');
+  button.className = 'slot';
+  button.innerHTML = '<span aria-hidden="true"></span><small></small>';
+  button.lastElementChild.textContent = place;
+  button.onclick = () => placePiece(index);
+  slots.append(button);
+  return button;
+});
+const pieceButtons = pieces.map((piece, index) => {
+  const button = document.createElement('button');
+  button.textContent = piece.icon + ' ' + piece.name;
+  button.onclick = () => {
+    selected = index;
+    render();
+    opinion.textContent = piece.name + ' selected. Pick a spot in the room.';
+  };
+  tray.append(button);
+  return button;
+});
+
+function render() {
+  slotButtons.forEach((button, index) => {
+    const contents = layout[index];
+    button.firstElementChild.textContent = contents.map(id => pieces[id].icon).join('');
+    const names = contents.map(id => pieces[id].name).join(', ');
+    button.setAttribute('aria-label', places[index] + (names ? ' with ' + names : ', empty'));
+  });
+  pieceButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+}
+
+function placePiece(index) {
+  const target = layout[index];
+  if (selected === null) {
+    const last = target.at(-1);
+    opinion.textContent = last === undefined ? 'Pick an object from the tray first.' : pieces[last].name + ' selected. Pick a new spot.';
+    selected = last ?? null;
+    render();
+    return;
+  }
+  const id = selected;
+  if (target.includes(id)) {
+    selected = null;
+    opinion.textContent = pieces[id].name + ' is staying put.';
+    render();
+    return;
+  }
+  if (target.length === 2) {
+    opinion.textContent = 'That spot is full. Pick another spot or move one of those objects first.';
+    return;
+  }
+  for (const spot of layout) {
+    const previous = spot.indexOf(id);
+    if (previous !== -1) spot.splice(previous, 1);
+  }
+  target.push(id);
+  selected = null;
+  render();
+
+  const cat = layout.findIndex(spot => spot.includes(2));
+  const lamp = layout.findIndex(spot => spot.includes(3));
+  const nearCat = cat >= 0 && lamp >= 0 &&
+    (Math.abs(Math.floor(cat / 3) - Math.floor(lamp / 3)) + Math.abs(cat % 3 - lamp % 3) <= 1);
+  if (target.includes(0) && target.includes(1)) {
+    opinion.textContent = 'The frog has called a meeting. Attendance is mandatory. The agenda is sitting down.';
+  } else if ((id === 2 || id === 3) && nearCat) {
+    opinion.textContent = 'The cat has withdrawn its formal complaint about the lighting.';
+  } else if (target.includes(4) && target.includes(5)) {
+    opinion.textContent = 'The plant says it also takes its tea with milk. Please do not test this.';
+  } else {
+    opinion.textContent = pieces[id].name + ' moved to the ' + places[index].toLowerCase() + '.';
+  }
+}
+
+document.querySelector('#reset').onclick = () => {
+  layout.forEach(spot => { spot.length = 0; });
+  selected = null;
+  render();
+  opinion.textContent = 'Fresh room. The frog has already formed an opinion.';
+};
+document.querySelector('#save').onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 600;
+  const art = canvas.getContext('2d');
+  art.fillStyle = '#fff4df';
+  art.fillRect(0, 0, 900, 600);
+  art.fillStyle = '#4b2834';
+  art.font = '46px Georgia';
+  art.fillText('Greetings from a tiny room', 40, 76);
+  art.fillStyle = '#773c56';
+  art.fillRect(40, 102, 820, 413);
+  art.fillStyle = '#efc4c9';
+  art.fillRect(49, 111, 802, 237);
+  art.fillStyle = '#daad83';
+  art.fillRect(49, 348, 802, 158);
+  art.fillStyle = '#4b2834';
+  art.font = '66px "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+  art.textAlign = 'center';
+  layout.forEach((spot, index) => {
+    art.fillText(spot.map(id => pieces[id].icon).join(' '), 184 + index % 3 * 266, index < 3 ? 265 : 451);
+  });
+  art.font = '24px Georgia';
+  art.fillText('From Esha’s Tiny Arcade', 450, 560);
+  const download = document.createElement('a');
+  download.href = canvas.toDataURL('image/png');
+  download.download = 'tiny-room-postcard.png';
+  download.click();
+  opinion.textContent = 'Your postcard is ready to save.';
+};
+render();
+</script></body></html>

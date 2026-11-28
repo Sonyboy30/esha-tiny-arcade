@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#201b3c">
+<meta name="description" content="The moon dropped its stars. A tiny puzzle for putting the sky back together.">
+<title>The Moon Help Desk</title>
+<style>
+:root{color-scheme:dark;--ink:#fff4de;--muted:#ddd0ee;--dark:#201b3c;--panel:#2c244a;--rim:#78699b;--sun:#ffe3a3;--mint:#b0f4dc;--rose:#f4bad8;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;background:var(--dark);color:var(--ink)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:16px 12px 23px;background:radial-gradient(ellipse at 20% 0,#514072,transparent 65%),radial-gradient(ellipse at 95% 100%,#48325f,transparent 60%),var(--dark)}
+main{width:min(100%,510px);border:1px solid var(--rim);border-radius:23px;overflow:hidden;background:var(--panel);box-shadow:0 6px #15102a,0 18px 40px #100b25a0;text-align:center}
+header{display:flex;justify-content:space-between;gap:8px;padding:13px 15px;border-bottom:1px solid var(--rim);font:750 .73rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#30254e}header span:last-child{color:var(--sun);text-align:right}
+.content{padding:19px clamp(13px,4.5vw,25px) 23px}h1,h2,p{margin:0}h1,h2{font:800 clamp(2.45rem,9vw,4rem)/.98 Georgia,serif;letter-spacing:-.07em;text-wrap:balance;margin-inline:auto;max-width:12ch;color:var(--sun)}h2{font-size:clamp(2rem,7vw,3rem)}h1:focus,h2:focus{outline:none}p{color:var(--muted);line-height:1.45}.copy{max-width:36ch;margin:12px auto 0}
+button{border:1px solid #a791bd;border-radius:11px;color:var(--ink);background:#473760;min-height:44px;padding:8px 12px;cursor:pointer;font:750 .95rem/1.25 system-ui,sans-serif}button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}button:active:not(:disabled){translate:0 2px}button:disabled{cursor:default;opacity:.55}.primary{background:var(--sun);color:#302344;border-color:var(--sun);box-shadow:0 3px #ad8061}.actions{display:flex;justify-content:center;align-items:stretch;gap:8px;flex-wrap:wrap;margin-top:16px}
+.moon-scene{margin:3px auto 14px;width:173px;height:135px;display:grid;place-items:center;position:relative}.moon{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;color:#3a294b;transform:rotate(-9deg);font-size:1.7rem;letter-spacing:.08em;background:radial-gradient(circle at 30% 24%,#fff4c5,#fbd697 83%);box-shadow:0 0 0 7px #ffe5a41a,0 0 30px #ffdb8f61;border:1.5px solid #fff0bf;position:relative}.moon::before,.moon::after{content:"";position:absolute;border-radius:50%;background:#eab5847a;width:12px;height:12px;top:19px;left:17px}.moon::after{width:8px;height:8px;top:auto;left:auto;bottom:17px;right:19px}.sky-spark{position:absolute;color:var(--rose);font-size:1.55rem;top:6px;right:14px}.sky-spark:last-child{color:var(--mint);top:auto;right:auto;left:9px;bottom:9px}
+.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.kicker{font:750 .76rem/1.3 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;color:var(--rose)}.hint{min-height:2.65em;margin-top:11px;font-size:.92rem}.status{min-height:2.7em;margin-top:10px;color:var(--mint);font-weight:650}
+.grid{position:relative;isolation:isolate;width:min(100%,280px);aspect-ratio:1;margin:9px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:0;border:1px solid #77668f;border-radius:18px;overflow:hidden;background:radial-gradient(circle at 17% 56%,#2d3059,transparent 65%),radial-gradient(circle at 89% 15%,#443361,transparent 55%),#17182f}
+.star{background:transparent;border:0;display:grid;place-items:center;font-size:clamp(1.8rem,8vw,2.5rem);color:#b3a4cf;z-index:1;position:relative;opacity:1!important;min-width:0;padding:0;line-height:1}
+.star:focus-visible{outline-offset:-5px}.star[data-state=hint]{color:var(--sun);text-shadow:0 0 17px #ffdf8ac0}.star[data-state=placed]{color:var(--mint);text-shadow:0 0 14px #7ef1d4a0}.star[data-state=wrong]{color:#ffadc7}.star span{display:grid;place-items:center;position:relative}.star small{position:absolute;top:2px;right:-13px;font:800 .75rem/1 ui-monospace,monospace;padding:3px 4px;border-radius:50%;background:#17182f;color:inherit}.lines{position:absolute;inset:0;pointer-events:none}.line{position:absolute;height:2px;background:var(--mint);opacity:.55;transform-origin:left center;border-radius:2px}.line.preview{background:var(--sun)}
+.note{margin-top:15px;text-align:left;padding:14px 15px;border:1px solid #ac85b7;background:#3b2c56;border-radius:13px}.note p+p{margin-top:10px}.notespark{color:var(--sun)}.moon-status{min-height:1.6em;margin-top:10px}
+@media(prefers-reduced-motion:no-preference){.moon{animation:float 4s ease-in-out infinite}.star[data-state=placed] span{animation:shine .27s ease-out}@keyframes float{50%{transform:translateY(-5px) rotate(-6deg)}}@keyframes shine{50%{transform:scale(1.26)}}}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a>
+<main>
+<header><span>☾ The Moon Help Desk</span><span id="address">Night shift</span></header>
+<div class="content">
+<section id="intro">
+  <div class="moon-scene" aria-hidden="true"><span class="sky-spark">✦</span><div class="moon">•ᴗ•</div><span class="sky-spark">✧</span></div>
+  <h1 tabindex="-1">The moon dropped its stars.</h1>
+  <p id="intro-copy" class="copy">It sneezed and knocked four constellations loose. Could you put them back before the sun finds out?</p>
+  <div class="actions"><button id="start" class="primary">I’ll help the moon</button></div>
+</section>
+<section id="game" hidden>
+  <p id="progress" class="kicker"></p>
+  <h2 id="pattern-title" tabindex="-1"></h2>
+  <p class="hint" id="instructions"></p>
+  <p id="accessible-map" class="screen-reader"></p>
+  <div class="grid" id="grid" aria-label="Nine stars"><div class="lines" id="lines" aria-hidden="true"></div></div>
+  <p class="status" id="status" role="status"></p>
+  <div class="actions">
+    <button id="preview" class="primary" aria-pressed="true">Hide the map</button>
+    <button id="clear" hidden>Start this constellation over</button>
+    <button id="next" class="primary" hidden>Next constellation</button>
+  </div>
+</section>
+<section id="end" hidden>
+  <div class="moon-scene" aria-hidden="true"><span class="sky-spark">✦</span><div class="moon" id="moon-face">•ᴗ•</div><span class="sky-spark">✧</span></div>
+  <h2 tabindex="-1">You fixed the sky.</h2>
+  <div class="note"><p><strong class="notespark" id="greeting">Hey you,</strong></p><p>I hope this made you smile a little. I like making these for you. Even when the moon has to fake a workplace emergency so I have an excuse. ♡</p></div>
+  <div class="actions"><button id="pat" class="primary">Pat the moon</button><button id="again">Play again</button></div>
+  <p id="moon-status" class="moon-status" role="status"></p>
+</section>
+</div>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const nameParam = new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const name = nameParam && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(nameParam) ? nameParam : '';
+if (name) {
+  byId('address').textContent = 'On call: ' + name;
+  byId('intro-copy').textContent = name + ', the moon sneezed and knocked four constellations loose. Could you put them back before the sun finds out?';
+  byId('greeting').textContent = 'Hey ' + name + ',';
+}
+const catalog = [
+  {title:'The Duck Beak',path:[0,4,2],win:'Quack received. There are no ducks in space. There is now one.'},
+  {title:'The Pocket Kite',path:[1,5,7,3,1],win:'It’s flying! Nobody tell it there’s no wind in space.'},
+  {title:'The Crooked Crown',path:[3,0,4,2,5],win:'The moon would like to be addressed as Your Glowy-ness.'},
+  {title:'The Lopsided Cookie',path:[1,0,3,6,7,5,2,1],win:'The bite mark is the moon’s. It denies everything.'},
+  {title:'The Tiny Teacup',path:[0,3,6,7,8,5,2],win:'The moon says steeping it for a billion years adds character.'},
+  {title:'The Sleepy Lightning Bolt',path:[2,1,3,4,7,6],win:'It made one very small thunder noise and went back to bed.'}
+];
+const tileNames = ['Top left','Top middle','Top right','Middle left','Center','Middle right','Bottom left','Bottom middle','Bottom right'];
+const descriptions = [
+  'Okay. I needed that.',
+  'The moon is now smiling with its whole face.',
+  'Do you get paid for this? Asking for the sun.',
+  'The moon is pretending it wasn’t waiting for another one.',
+  'Pat successfully received. The moon has clocked out happy.'
+];
+const tiles = tileNames.map((_,index) => {
+  const button = document.createElement('button');
+  const symbol = document.createElement('span');
+  const number = document.createElement('small');
+  button.type = 'button';
+  button.className = 'star';
+  button.setAttribute('aria-label',tileNames[index]);
+  symbol.setAttribute('aria-hidden','true');
+  symbol.textContent = '✦';
+  number.hidden = true;
+  symbol.append(number);
+  button.append(symbol);
+  button.addEventListener('click',() => tapStar(index));
+  byId('grid').append(button);
+  return {button,number};
+});
+let sequence = [];
+let round = 0;
+let placed = 0;
+let preview = true;
+let wrong = -1;
+let pats = 0;
+let playCount = 0;
+
+function show(id) {
+  ['intro','game','end'].forEach(view=> {byId(view).hidden = view !== id;});
+  byId(id).querySelector('h1,h2').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function start() {
+  sequence = Array.from({length:4},(_,index)=>catalog[(index+playCount*2)%catalog.length]);
+  playCount++;
+  round = 0;
+  pats = 0;
+  byId('moon-status').textContent = '';
+  byId('moon-face').textContent = '•ᴗ•';
+  openPattern();
+  show('game');
+}
+function openPattern() {
+  placed = 0;
+  preview = true;
+  wrong = -1;
+  byId('progress').textContent = 'Constellation '+(round+1)+' of '+sequence.length;
+  byId('pattern-title').textContent = sequence[round].title;
+  byId('status').textContent = '';
+  render();
+}
+function render() {
+  const path = sequence[round].path;
+  const finished = placed === path.length;
+  const visiblePath = preview ? path : path.slice(0,placed);
+  const lines = byId('lines');
+  lines.replaceChildren();
+  for (let index=1;index<visiblePath.length;index++) {
+    const from = visiblePath[index-1], to = visiblePath[index];
+    const dx = (to%3-from%3)*100/3;
+    const dy = (Math.floor(to/3)-Math.floor(from/3))*100/3;
+    const line = document.createElement('i');
+    line.className = preview ? 'line preview' : 'line';
+    line.style.left = ((from%3+.5)*100/3)+'%';
+    line.style.top = ((Math.floor(from/3)+.5)*100/3)+'%';
+    line.style.width = Math.hypot(dx,dy)+'%';
+    line.style.transform = 'rotate('+Math.atan2(dy,dx)+'rad)';
+    lines.append(line);
+  }
+  tiles.forEach(({button,number},index)=>{
+    const steps = visiblePath.flatMap((spot,i)=>spot === index ? [i+1] : []);
+    button.dataset.state = wrong === index ? 'wrong' : !steps.length ? '' : preview ? 'hint' : 'placed';
+    number.hidden = !preview || !steps.length;
+    number.textContent = steps.join('·');
+    button.setAttribute('aria-label',tileNames[index]+(number.hidden ? '' : ', steps '+steps.join(' and ')));
+    button.disabled = preview || finished;
+  });
+  byId('instructions').textContent = finished ? 'Snapped back into place.' : preview ? 'Look at the numbered stars, then hide the map.' : 'Tap the stars in order. You can peek as often as you like.';
+  byId('accessible-map').textContent = preview ? 'Map order: ' + path.map(index=>tileNames[index]).join(', ') : '';
+  const toggle = byId('preview');
+  toggle.hidden = finished;
+  toggle.textContent = preview ? 'Hide the map' : 'Peek at the map';
+  toggle.setAttribute('aria-pressed',String(preview));
+  byId('clear').hidden = finished || preview || placed === 0;
+  byId('next').hidden = !finished;
+  byId('next').textContent = round+1 === sequence.length ? 'Tell the moon' : 'Next constellation';
+}
+function tapStar(index) {
+  const pattern=sequence[round];
+  if(preview || placed === pattern.path.length) return;
+  if(index !== pattern.path[placed]) {
+    wrong = index;
+    byId('status').textContent='That one’s freelancing. Try a different star, or peek.';
+  }else{
+    wrong = -1;
+    placed++;
+    byId('status').textContent = placed === pattern.path.length ? pattern.win : placed+' / '+pattern.path.length+' stars back in place.';
+  }
+  render();
+  if(placed === pattern.path.length) byId('next').focus({preventScroll:true});
+}
+byId('start').addEventListener('click',start);
+byId('again').addEventListener('click',start);
+byId('preview').addEventListener('click',()=>{
+  preview=!preview;
+  wrong=-1;
+  byId('status').textContent=preview ? 'Your progress is safe while you peek.' : '';
+  render();
+  if (!preview) tiles[0].button.focus({preventScroll:true});
+});
+byId('clear').addEventListener('click',()=>{placed=0;wrong=-1;byId('status').textContent='Fresh start. The stars are being very brave about it.';render();byId('preview').focus();});
+byId('next').addEventListener('click',()=>{
+  round++;
+  if(round === sequence.length) show('end');
+  else{openPattern();byId('pattern-title').focus({preventScroll:true});}
+});
+byId('pat').addEventListener('click',()=>{
+  pats++;
+  byId('moon-face').textContent=pats%2 ? '˘ᴗ˘' : '•ᴗ•';
+  byId('moon-status').textContent = descriptions[Math.min(pats-1,descriptions.length-1)] + (pats>5 ? ' ×'+pats : '');
+});
+</script>
+</body>
+</html>

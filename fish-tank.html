@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#c8e8df"><title>Your Fish Is Your Problem Now</title>
+<style>
+:root{--ink:#19404a;--rim:#285761;--paper:#fff9e9;--mint:#b7e1d2;--coral:#ffbeb8;--gold:#f8dd98;font-family:system-ui,sans-serif;color:var(--ink);background:#c5e4e6}*{box-sizing:border-box}body{margin:0;padding:18px 12px 23px;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at 12% 0,#f4f0ce,transparent 67%),#c4e6e6}main{width:min(100%,660px);border:2px solid var(--rim);background:var(--paper);border-radius:20px;overflow:hidden;box-shadow:6px 7px var(--rim)}header{display:flex;justify-content:space-between;gap:8px;padding:11px 14px;background:var(--mint);border-bottom:2px solid var(--rim);font:750 .75rem/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.04em}header span:last-child{text-align:right}.body{padding:16px clamp(12px,4vw,23px) 20px}h1,h2,p{margin:0}h1{font:800 clamp(2rem,8vw,3.4rem)/.98 Georgia,serif;letter-spacing:-.06em;text-wrap:balance}h2{font:750 1.15rem Georgia,serif;margin-bottom:7px}p{line-height:1.4}.intro{margin:8px 0 13px}.workbench{display:grid;gap:12px}.panel{min-width:0;border:1px solid #9cb8b8;background:#f4f7ec;border-radius:12px;padding:10px}.tank-wrap{background:#b3e5dc;border:2px solid var(--rim);border-radius:12px;overflow:hidden}canvas{display:block;width:100%;height:auto}#sketch{background:radial-gradient(#a9bcb4 1px,transparent 1px) 0 0/12px 12px,#fffdf5;border:1px solid #789c9c;border-radius:8px;touch-action:none;cursor:crosshair}button,input{border:1px solid var(--rim);border-radius:8px;background:#fffbee;color:inherit;min-height:44px;padding:7px 8px;font:700 .86rem system-ui,sans-serif}button{cursor:pointer}button:disabled{cursor:default;opacity:.5}button:focus-visible,input:focus-visible{outline:3px solid #a54c66;outline-offset:2px}button:active:not(:disabled){translate:0 1px}.primary{background:var(--coral);box-shadow:2px 2px var(--rim)}.toolbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.palette button{min-width:37px;min-height:37px;padding:0;background:var(--color)}.palette button[aria-pressed=true]{outline:2px solid var(--rim);outline-offset:1px}.name-row{display:flex;gap:6px;margin-top:8px}.name-row input{flex:1;min-width:90px;font-weight:500}.note{font-size:.85rem;min-height:2.65em;margin-top:8px;color:#2f5c60}.tank-control{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.tank-control button{background:var(--gold)}.hidden-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:620px){.workbench{grid-template-columns:1fr 1.07fr}}
+</style></head><body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a><main><header><span>🐟 Little Fish Department</span><span id="owner">Freshwater division</span></header><div class="body"><h1>Your fish is your problem now.</h1><p class="intro">Draw absolutely anything. The aquarium has a very generous definition of “fish.”</p><div class="workbench">
+<section class="panel"><h2>Draw a fish</h2><canvas id="sketch" width="360" height="200" aria-label="Fish drawing canvas. Draw with your finger or use the surprise fish button."></canvas><div class="toolbar palette" id="palette" aria-label="Brush colors"></div>
+<div class="toolbar"><button id="undo">Undo</button><button id="clear">Clear</button><button id="surprise">Surprise fish</button></div><div class="name-row"><label class="hidden-label" for="fish-name">Fish name</label><input id="fish-name" placeholder="Optional fish name" maxlength="22" autocomplete="off"><button class="primary" id="release" disabled>Let it swim</button></div></section>
+<section class="panel"><h2>The tank</h2><div class="tank-wrap"><canvas id="tank" width="440" height="300" aria-label="Aquarium with your swimming doodles"></canvas></div><div class="tank-control"><button id="feed" disabled>Drop a snack</button><button id="save" disabled>Save tank photo</button></div><p class="note" id="status" role="status">Vacant. Very reasonable rent.</p></section></div></div></main>
+<script>
+const get=id=>document.getElementById(id);
+const raw=new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const visitor=raw&&/^[\p{L}][\p{L} .'-]{0,23}$/u.test(raw)?raw:'';
+if(visitor)get('owner').textContent=visitor+'’s aquarium';
+const sketch=get('sketch'), tank=get('tank'), pen=sketch.getContext('2d',{willReadFrequently:true}), water=tank.getContext('2d');
+const palette=[['Berry','#d54c80'],['Teal','#287e8e'],['Saffron','#e7a630'],['Plum','#72438c'],['Ink','#263b60']];
+const names=['Pickles','Professor Bubbles','Fishothy','Bean','Shrimp Adjacent'];
+const moods=['has requested a corner office.','thinks your Wi-Fi password is “floob.”','will be telling everyone this is a studio apartment.','is making unbroken eye contact with the snail.','is underqualified for swimming and doing it anyway.'];
+const fish=[], food=[], history=[];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let chosen=0, active=null, last=null, hasSketch=false, released=0, snackCount=0;
+const swatches=palette.map(([label,color],index)=>{
+  const b=document.createElement('button');b.type='button';b.style.setProperty('--color',color);b.setAttribute('aria-label',label+' brush');
+  b.addEventListener('click',()=>{chosen=index;updateTools();});get('palette').append(b);return b;
+});
+function updateTools(){
+  swatches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===chosen)));
+  get('release').disabled=!hasSketch||active!==null;get('undo').disabled=!history.length||active!==null;get('clear').disabled=!hasSketch||active!==null;
+  get('feed').disabled=!fish.length;get('save').disabled=!fish.length;
+}
+function checkpoint(){
+  history.push([pen.getImageData(0,0,sketch.width,sketch.height),hasSketch]);
+  if(history.length>20)history.shift();
+}
+function point(event){
+  const bounds=sketch.getBoundingClientRect();
+  return [(event.clientX-bounds.left)*sketch.width/bounds.width,(event.clientY-bounds.top)*sketch.height/bounds.height];
+}
+function stroke(from,to){
+  pen.strokeStyle=palette[chosen][1];pen.lineWidth=8;pen.lineCap='round';
+  pen.beginPath();pen.moveTo(...from);pen.lineTo(...to);pen.stroke();
+}
+sketch.addEventListener('pointerdown',event=>{
+  if(active!==null||event.button!==0)return;
+  checkpoint();active=event.pointerId;sketch.setPointerCapture(active);last=point(event);
+  stroke(last,[last[0]+.02,last[1]]);hasSketch=true;updateTools();
+});
+sketch.addEventListener('pointermove',event=>{
+  if(active!==event.pointerId)return;
+  const next=point(event);stroke(last,next);last=next;
+});
+function endStroke(event){if(active===event.pointerId){active=null;last=null;updateTools();}}
+['pointerup','pointercancel','lostpointercapture'].forEach(type=>sketch.addEventListener(type,endStroke));
+get('clear').addEventListener('click',()=>{checkpoint();pen.clearRect(0,0,sketch.width,sketch.height);hasSketch=false;updateTools();});
+get('undo').addEventListener('click',()=>{const [frame,hadInk]=history.pop();pen.putImageData(frame,0,0);hasSketch=hadInk;updateTools();});
+function makeFish(ctx,x,y,scale,color){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  ctx.fillStyle=color;ctx.strokeStyle='#263b60';ctx.lineWidth=3;ctx.lineJoin='round';
+  ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(-50,-18);ctx.lineTo(-50,18);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.ellipse(0,0,32,22,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#263b60';ctx.beginPath();ctx.arc(15,-4,3,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(19,4,5,0,Math.PI*.7);ctx.stroke();ctx.restore();
+}
+get('surprise').addEventListener('click',()=>{checkpoint();pen.clearRect(0,0,sketch.width,sketch.height);makeFish(pen,190,100,1.65,palette[chosen][1]);hasSketch=true;updateTools();});
+function crop(){
+  const w=sketch.width,h=sketch.height,pixels=pen.getImageData(0,0,w,h).data;
+  let left=w,right=-1,top=h,bottom=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]){
+    left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+  }
+  if(right<0)return null;
+  const sprite=document.createElement('canvas');sprite.width=right-left+1;sprite.height=bottom-top+1;
+  sprite.getContext('2d').drawImage(sketch,left,top,sprite.width,sprite.height,0,0,sprite.width,sprite.height);return sprite;
+}
+get('release').addEventListener('click',()=>{
+  if(active!==null)return;
+  const sprite=crop();if(!sprite)return;
+  const index=released++;
+  const name=get('fish-name').value.trim()||names[index%names.length];
+  if(fish.length===6)fish.shift();
+  fish.push({name,sprite,x:72+(index*63)%295,y:72+(index*41)%143,direction:index%2?-1:1,phase:index});
+  pen.clearRect(0,0,sketch.width,sketch.height);history.length=0;hasSketch=false;get('fish-name').value='';
+  get('status').textContent=name+' '+moods[index%moods.length]+(index===0?' A snail has moved into the downstairs unit.':'');
+  updateTools();if(reduced)drawTank(0);
+});
+get('feed').addEventListener('click',()=>{
+  snackCount++;
+  food.push({x:60+(snackCount*77)%320,y:12});
+  if(food.length>15)food.shift();
+  get('status').textContent=['The fish have agreed to split it. The snail disagrees.','Your fish says this is basically room service.','The snail took notes. It will be leaving a review.'][((snackCount-1)%3)];
+  if(reduced)drawTank(0);
+});
+get('save').addEventListener('click',()=>{
+  const a=document.createElement('a');a.download='my-tiny-fish-tank.png';a.href=tank.toDataURL('image/png');a.click();
+  get('status').textContent='Tank photo saved. Please tell them the snail hasn’t signed a release.';
+});
+function drawTank(time){
+  const w=tank.width,h=tank.height,t=time/1000;
+  const fill=water.createLinearGradient(0,0,0,h);fill.addColorStop(0,'#c1efe1');fill.addColorStop(1,'#70bfc5');water.fillStyle=fill;water.fillRect(0,0,w,h);
+  water.fillStyle='#ead6a0';water.fillRect(0,h-31,w,31);
+  water.fillStyle='#9f8c74';
+  for(let i=0;i<24;i++){water.beginPath();water.ellipse(7+(i*53)%w,279+(i*17)%18,5,2,0,0,Math.PI*2);water.fill();}
+  water.strokeStyle='#458b74';water.lineWidth=5;water.lineCap='round';
+  for(const x of [23,38,396,414]){water.beginPath();water.moveTo(x,272);water.quadraticCurveTo(x-15,237,x+6,221+((x*17)%19));water.stroke();}
+  water.strokeStyle='#e9ffffaa';water.lineWidth=1.5;
+  for(let i=0;i<13;i++){water.beginPath();water.arc((i*59+8)%w,((i*33-t*13)%h+h)%h,2+i%5,0,Math.PI*2);water.stroke();}
+  if(fish.length){water.font='22px system-ui';water.textAlign='left';water.fillText('🐌',314,277);}
+  fish.forEach((item,index)=>{
+    if(!reduced){item.x+=item.direction*(.65+(index%3)*.24);if(item.x>380||item.x<60)item.direction*=-1;}
+    const scale=Math.min(96/item.sprite.width,66/item.sprite.height);
+    const width=item.sprite.width*scale,height=item.sprite.height*scale,y=item.y+Math.sin(t*2+item.phase)*7;
+    water.save();water.translate(item.x,y);water.scale(item.direction,1);water.drawImage(item.sprite,-width/2,-height/2,width,height);water.restore();
+    water.fillStyle='#17414b';water.font='700 12px system-ui';water.textAlign='center';water.fillText(item.name,item.x,y+height/2+15,112);
+  });
+  water.fillStyle='#a85e44';
+  for(const snack of food){snack.y=Math.min(268,snack.y+(reduced?35:1.35));water.beginPath();water.arc(snack.x,snack.y,3,0,Math.PI*2);water.fill();}
+}
+function animate(time){drawTank(time);requestAnimationFrame(animate);}
+updateTools();if(reduced)drawTank(0);else requestAnimationFrame(animate);
+</script></body></html>

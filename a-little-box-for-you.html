@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6cddd">
+<meta name="description" content="A tiny care package, packed with deeply unserious things.">
+<title>A little box for you</title>
+<style>
+:root{color-scheme:light;--ink:#36243b;--muted:#624b61;--paper:#fffbf1;--inkline:#4c354e;--pink:#f4a9bf;--rose:#b8436b;--lilac:#e6dafa;--butter:#ffedaa;font-family:ui-rounded,"Avenir Next",system-ui,sans-serif;color:var(--ink);background:#f4d6e3}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{min-height:100svh;margin:0;padding:22px 14px;display:grid;place-items:center;background:radial-gradient(ellipse at 10% 0,#fae6ed,transparent 68%),radial-gradient(ellipse at 100% 100%,#dfd4fa,transparent 66%),#f4ccd9}
+.card{width:min(100%,500px);background:var(--paper);border:2px solid var(--inkline);border-radius:22px;box-shadow:6px 7px var(--inkline);overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 15px;background:#eadcf7;border-bottom:2px solid var(--inkline);font:750 .72rem/1.25 ui-monospace,monospace;letter-spacing:.04em}
+header span:last-child{text-align:right}.content{padding:19px clamp(14px,5vw,29px) 24px;text-align:center}
+h1,h2,p{margin:0}h1,h2{font:800 clamp(2rem,8vw,3.5rem)/.98 Georgia,serif;letter-spacing:-.065em;margin-inline:auto;max-width:13ch;text-wrap:balance}
+p{line-height:1.45;color:var(--muted)}.copy{max-width:34ch;margin:12px auto 0}
+.kicker{font:750 .76rem/1.35 ui-monospace,monospace;letter-spacing:.07em;text-transform:uppercase;margin:0 auto 8px;color:#764a69}
+button{min-height:45px;max-width:100%;border:2px solid var(--inkline);border-radius:12px;padding:9px 12px;color:var(--ink);background:white;cursor:pointer}
+button{font-family:inherit;font-size:.96rem;font-weight:750;line-height:1.2}
+button:focus-visible{outline:3px solid #8b3cb3;outline-offset:3px}h1:focus,h2:focus{outline:none}
+button:active:not(:disabled){transform:translateY(2px)}button:disabled{opacity:.52;cursor:default}
+.primary{background:var(--pink);box-shadow:3px 4px var(--inkline);padding-inline:17px}.secondary{background:var(--lilac)}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:17px}
+.illustration{height:130px;max-width:245px;margin:3px auto 13px;display:grid;place-items:center;position:relative}
+.parcel{position:relative;width:139px;height:89px;border-radius:10px;background:repeating-linear-gradient(-35deg,#fdc8d5 0 9px,#ffe5e8 9px 18px);border:2px solid var(--inkline);box-shadow:5px 6px var(--inkline);transform:rotate(-8deg);display:grid;place-items:center}
+.parcel::before{content:"";position:absolute;left:22px;inset-block:0;width:24px;border-inline:2px solid var(--inkline);background:var(--butter)}
+.seal{z-index:1;border:2px solid var(--inkline);background:#fff5ca;padding:6px 8px;border-radius:6px;font-size:1.22rem;transform:rotate(9deg);margin-left:45px}
+.spark{position:absolute;font-size:1.35rem;color:var(--rose)}.spark:first-child{top:3px;right:25px}.spark:last-child{bottom:12px;left:18px}
+.pick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:17px}.pick-grid button{padding:7px 4px;min-height:80px;font-size:clamp(.72rem,3.1vw,.94rem);overflow-wrap:break-word}
+.pick-grid button:nth-child(1){background:#fce2e8}.pick-grid button:nth-child(2){background:#fdf0bd}.pick-grid button:nth-child(3){background:#eadcf7}
+.pick-grid [aria-pressed=true]{box-shadow:0 3px var(--inkline);outline:2px solid var(--rose);outline-offset:1px}.emoji{display:block;font-size:1.48rem;margin-bottom:5px}
+.reaction{min-height:2.9em;margin:11px auto 0;font-size:.91rem}.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:15px 0 0;padding:0;list-style:none}.badges li{border:1px solid var(--inkline);border-radius:20px;padding:5px 8px;background:#fff0c0;font-size:.83rem;font-weight:700}
+.letter{text-align:left;border:1.5px solid var(--inkline);background:repeating-linear-gradient(#fff8e6 0 28px,#e7cede 28px 29px);border-radius:11px;padding:12px 14px 14px;margin-top:16px;box-shadow:3px 4px #dfbdcd}.letter p{color:var(--ink);line-height:1.55;margin:0 0 10px}.letter p:last-child{margin:0}
+.hug{position:relative}.hug-count{font-size:.87rem;margin-top:10px;min-height:1.5em}.heart{pointer-events:none;position:absolute;left:50%;top:1px;animation:fly .8s ease-out both;font-size:1.6rem}@keyframes fly{to{transform:translate(var(--x),-100px) rotate(var(--turn));opacity:0}}
+@media(prefers-reduced-motion:reduce){.heart{display:none}}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a>
+<main class="card">
+<header><span>♡ THE TINY POST OFFICE</span><span id="address">TO: YOU</span></header>
+<div class="content">
+<section id="welcome">
+<div class="illustration" aria-hidden="true"><span class="spark">✦</span><div class="parcel"><span class="seal">💌</span></div><span class="spark">✧</span></div>
+<h1 tabindex="-1">A little box for you</h1>
+<p class="copy" id="welcome-line">I’m sending you a tiny care package. I panicked at the post office and now you have to help me pack it.</p>
+<div class="actions"><button class="primary" id="start">Okay, let’s pack it</button></div>
+</section>
+<section id="packing" hidden>
+<p class="kicker" id="progress"></p>
+<h2 tabindex="-1" id="prompt"></h2><p class="copy" id="instruction"></p>
+<div id="options" class="pick-grid" aria-label="Packing choices"></div>
+<p class="reaction" id="reaction" role="status"></p>
+<div class="actions"><button class="primary" id="next" disabled>Pack it</button><button class="secondary" id="back">Back</button></div>
+</section>
+<section id="parcel" hidden>
+<div class="illustration" aria-hidden="true"><span class="spark">✦</span><div class="parcel"><span class="seal">🎀</span></div><span class="spark">✧</span></div>
+<h2 tabindex="-1">Special delivery!</h2><p class="copy">Your box arrived with everything you packed and one little thing I snuck in.</p>
+<ul class="badges" id="inventory" aria-label="What you packed"></ul>
+<div class="actions"><button class="primary" id="open">Open the box</button><button class="secondary" id="repack">Change my picks</button></div>
+</section>
+<section id="note" hidden>
+<p class="kicker">Found under the packing paper</p><h2 tabindex="-1">One tiny note</h2>
+<div class="letter"><p><strong id="greeting">Hey you,</strong></p><p>I liked making you laugh last time, so I made you this one too. If it gets even a little smile out of you, I’m counting that as a win.</p><p>I hope something really good happens to you today. In the meantime, here’s a pocket hug you can use as many times as you want. ♡</p></div>
+<div class="actions"><span class="hug" id="hug-wrap"><button class="primary" id="hug">Squeeze the pocket hug 🤍</button></span><button class="secondary" id="again">Pack another</button></div>
+<p class="hug-count" id="hug-count" role="status"></p>
+</section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const sections = ['welcome','packing','parcel','note'];
+const raw = new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const name = raw && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(raw) ? raw : '';
+if (name) {
+  get('address').textContent = 'TO: ' + name.toUpperCase();
+  get('greeting').textContent = 'Hey ' + name + ',';
+  document.title = 'A little box for ' + name;
+}
+const rounds = [
+  {title:'Pick a snack',copy:'It has to fit in the box. Don’t ask how the fries are getting through.',choices:[
+    ['🍟','Stolen fries','They taste better when they’re somebody else’s.'],
+    ['🍓','Tiny strawberry','It’s wearing a little bow. Obviously.'],
+    ['🍪','Warm cookie','It cracked in half, so technically I sent two.']
+  ]},
+  {title:'Pick a travel buddy',copy:'They’ve all signed the paperwork. One of them signed with a paw.',choices:[
+    ['🐥','Pocket duck','He’s six inches tall and has a seven-foot attitude.'],
+    ['🐸','Sleepy frog','He’ll listen to everything and then fall asleep mid-sentence.'],
+    ['🐈','Judgy cat','She supports you completely. Her face just does that.']
+  ]},
+  {title:'Pick a magic button',copy:'I only had enough bubble wrap for one superpower.',choices:[
+    ['🫧','Pause the day','For ten minutes, the world can wait.'],
+    ['🌤️','Pocket sunshine','For when the sun is being unreliable.'],
+    ['🛋️','Teleport to bed','Includes the good side of the pillow.']
+  ]}
+];
+const picks = [null,null,null];
+let stage = 0;
+let hugs = 0;
+const hugLines = ['One hug, delivered.','Another one? Obviously.','The duck is joining in.','Okay, this is a group hug now.','Unlimited hugs. I checked the receipt.'];
+function show(id) {
+  for (const section of sections) get(section).hidden = section !== id;
+  get(id).querySelector('h1,h2').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function renderStage() {
+  const current = rounds[stage];
+  get('progress').textContent = 'Packing ' + (stage+1) + ' of ' + rounds.length;
+  get('prompt').textContent = current.title;
+  get('instruction').textContent = current.copy;
+  get('next').textContent = stage === rounds.length-1 ? 'Seal the box' : 'Pack it';
+  get('options').replaceChildren();
+  for (const [index,[emoji,label]] of current.choices.entries()) {
+    const button = document.createElement('button');
+    const icon = document.createElement('span');
+    icon.className = 'emoji';
+    icon.setAttribute('aria-hidden','true');
+    icon.textContent = emoji;
+    button.type = 'button';
+    button.append(icon,label);
+    button.addEventListener('click',() => {picks[stage]=index; updatePick();});
+    get('options').append(button);
+  }
+  updatePick();
+  show('packing');
+}
+function updatePick() {
+  const pick = picks[stage];
+  [...get('options').children].forEach((button,index) => button.setAttribute('aria-pressed',String(pick === index)));
+  get('reaction').textContent = pick === null ? 'Pick one to see what you’re getting.' : rounds[stage].choices[pick][2];
+  get('next').disabled = pick === null;
+}
+function packBox() {
+  const inventory = get('inventory');
+  inventory.replaceChildren();
+  for (const [index,round] of rounds.entries()) {
+    const [emoji,label] = round.choices[picks[index]];
+    const badge = document.createElement('li');
+    badge.textContent = emoji + ' ' + label;
+    inventory.append(badge);
+  }
+  show('parcel');
+}
+function start() {stage=0; picks.fill(null); hugs=0; get('hug-count').textContent=''; renderStage();}
+get('start').addEventListener('click',start);
+get('again').addEventListener('click',start);
+get('next').addEventListener('click',() => {if(stage === rounds.length-1) packBox(); else {stage++; renderStage();}});
+get('back').addEventListener('click',() => {if(stage === 0) show('welcome'); else {stage--; renderStage();}});
+get('repack').addEventListener('click',() => {stage=0; renderStage();});
+get('open').addEventListener('click',() => show('note'));
+get('hug').addEventListener('click',() => {
+  hugs++;
+  get('hug-count').textContent = hugLines[Math.min(hugs-1,hugLines.length-1)] + (hugs>5 ? ' ×' + hugs : '');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const [index,offset] of [-40,-20,0,21,43].entries()) {
+    const heart = document.createElement('span');
+    heart.className = 'heart';
+    heart.setAttribute('aria-hidden','true');
+    heart.textContent = ['💕','💗','🤍','💜','💖'][index];
+    heart.style.setProperty('--x',offset+'px');
+    heart.style.setProperty('--turn',(offset/2)+'deg');
+    heart.addEventListener('animationend',() => heart.remove(),{once:true});
+    get('hug-wrap').append(heart);
+  }
+});
+</script>
+</body>
+</html>

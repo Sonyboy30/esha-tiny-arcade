@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Emergency Button Board</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:1rem;background:#251a2d;color:#fff4e5;font:1rem/1.45 system-ui}
+main{width:min(100%,46rem);margin:1.3rem auto}a{color:#ffd5a5}
+h1{font:400 clamp(2.35rem,7vw,4.6rem)/.98 Georgia,serif;margin:1.1rem 0}
+.board{padding:1rem;background:#3d2d46;border:1px solid #7a607f;border-radius:1rem;box-shadow:0 .4rem #180f20}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.65rem}
+button{border:2px solid #251a2d;border-radius:.7rem;box-shadow:0 4px #251a2d;min-height:55px;padding:.65rem;background:var(--button);color:#251a2d;font:750 1rem/1.2 system-ui;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 1px #251a2d}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.stage{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:15rem;text-align:center;margin-top:1rem;border:1px solid #9879a2;border-radius:.6rem;background:#23192c;padding:1rem}
+.icon{display:block;font-size:3rem;line-height:1.1}.headline{font:700 1.45rem Georgia,serif;margin:.6rem 0}
+.message{margin:0;max-width:32rem}.note{background:#fff1b9;color:#41312c;padding:1rem;border-radius:.35rem;box-shadow:3px 5px #120a1a;font:italic 1.2rem/1.4 Georgia,serif;animation:slide .45s ease-out both}
+.press{animation:slide .3s ease-out both}.storm{animation:thunder .45s ease-out}
+@keyframes slide{from{opacity:0;transform:translateY(2.75rem) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes thunder{from{transform:translateX(-3px)}35%{transform:translateX(3px)}70%{transform:translateX(-2px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head><body><main>
+<a href="index.html">All games</a>
+<h1>The Emergency Button Board</h1>
+<div class="board">
+  <div class="controls" aria-label="Emergency actions">
+    <button style="--button:#ffce88" data-mode="laugh">Make Me Laugh</button>
+    <button style="--button:#cbb4ff" data-mode="drama">Let Me Be Dramatic</button>
+    <button style="--button:#ffbec9" data-mode="nice">Say Something Nice Real Quick</button>
+  </div>
+  <div class="stage" role="status" aria-live="polite" aria-atomic="true" id="stage"><p>Pick a button. The duck is on call.</p></div>
+</div>
+</main>
+<script>
+const modes = {
+  laugh: {className:'press', icon:'🦆🎙️', title:'Duck press conference', lines:[
+    '“I did eat the evidence. It was bread. I don’t think you understand what you’re asking of me.”',
+    '“I am stepping down as mayor of this pond to spend more time aggressively walking at picnickers.”',
+    '“You’ll hear allegations that I have small feet. These allegations are accurate and irrelevant.”'
+  ]},
+  drama: {className:'storm', icon:'⛈️', title:'Thunder, on cue', lines:[
+    'KRA-KOOOM. Someone in a long coat stares out of a train window. It’s you. The train hasn’t moved yet.',
+    'RRRRUMBLE. A single teardrop lands on the very last fry. The orchestra needs a minute.',
+    'BOOOOM. You turn away from the window. “I thought we had time,” you whisper. The microwave reads 0:01.'
+  ]},
+  nice: {className:'note', icon:'💌', title:'A note for Esha', lines:[
+    'You have a way of making ordinary things feel like a story worth telling later.',
+    'If all you did today was get through a weird day, that still counts.',
+    'Somebody thought of you and made an entire arcade about it. Do with that information what you will.'
+  ]}
+};
+const next = {laugh:0, drama:0, nice:0};
+const stage = document.querySelector('#stage');
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.onclick = () => {
+    const key = button.dataset.mode;
+    const mode = modes[key];
+    const card = document.createElement('div');
+    card.className = mode.className;
+    const icon = document.createElement('span');
+    icon.className = 'icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = mode.icon;
+    const title = document.createElement('p');
+    title.className = 'headline';
+    title.textContent = mode.title;
+    const message = document.createElement('p');
+    message.className = 'message';
+    message.textContent = mode.lines[next[key]];
+    next[key] = (next[key] + 1) % mode.lines.length;
+    card.append(icon, title, message);
+    stage.replaceChildren(card);
+  };
+}
+</script></body></html>

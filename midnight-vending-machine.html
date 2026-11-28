@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#131525">
+<title>The Midnight Vending Machine</title>
+<style>
+:root{color-scheme:dark;--ink:#161827;--panel:#24283e;--mint:#c6ffab;--paper:#f5f4dd;--purple:#ad9eff;--soft:#bfc3d5;--line:#555c76;font-family:system-ui,sans-serif;color:var(--paper);background:#131525}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px 12px;background:radial-gradient(ellipse at 50% 0,#35304e,transparent 70%),#131525}
+main{width:min(100%,570px);border:1px solid #737999;border-radius:22px;background:var(--panel);box-shadow:0 8px 0 #0d0f1a,0 22px 70px #090a1588;overflow:hidden}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-bottom:1px solid var(--line);gap:8px;font:750 .75rem ui-monospace,monospace;letter-spacing:.06em;color:var(--soft)}
+header span:last-child{color:var(--mint);white-space:nowrap}header span:last-child::before{content:"";display:inline-block;width:.55rem;height:.55rem;border-radius:50%;background:var(--mint);box-shadow:0 0 9px var(--mint);margin-right:7px}
+.content{padding:16px clamp(12px,4vw,24px) 21px}.display{background:repeating-linear-gradient(#c6ffab07 0 1px,transparent 1px 5px),#172726;border:1px solid #668b77;border-radius:13px;padding:16px;color:var(--mint)}
+h1,h2,p{margin:0}h1{font-size:clamp(2rem,7.5vw,3.55rem);letter-spacing:-.07em;line-height:.98;max-width:12ch;font-weight:900}h2{font-size:clamp(1.75rem,6vw,2.55rem);line-height:1.02;letter-spacing:-.06em}.subtitle{color:#c9dfcc;margin-top:11px;line-height:1.45}.mono{font:750 .78rem/1.4 ui-monospace,monospace;letter-spacing:.04em;text-transform:uppercase}
+.order{padding:13px 0 12px;display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center}.face{display:grid;place-items:center;width:44px;height:44px;background:#393954;border:1px solid #717893;border-radius:11px;font-size:1.5rem}.order p{line-height:1.32}.order .mono{color:var(--purple);margin-bottom:3px}.toolbar{display:flex;justify-content:space-between;gap:8px;color:var(--soft);margin:12px 0 0}.toolbar strong{color:var(--mint)}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 10px}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid #858ba9;border-radius:9px;background:#373d57;min-height:44px;font-weight:750}button:focus-visible{outline:3px solid white;outline-offset:2px}button:active:not(:disabled){translate:0 2px}button:disabled{opacity:.45;cursor:default}
+.slot{padding:6px 2px;min-height:59px;font-size:clamp(.69rem,2.8vw,.86rem);line-height:1.15;background:linear-gradient(#3d425b,#33374e);box-shadow:0 2px 0 #171a27}.slot span{display:block;font-size:1.35rem;margin-bottom:3px}.slot[aria-pressed=true]{border-color:var(--mint);background:#485952;color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+.actions{display:flex;align-items:stretch;gap:8px;margin-top:10px}.actions button{padding:8px 12px}.primary{background:var(--mint);color:#14261a;border-color:var(--mint);flex:1}.secondary{background:#3b355c;border-color:#8f81ca}.choice-count{color:var(--soft);font-size:.84rem}
+.drawer{background:#171a29;border:1px dashed #707694;border-radius:11px;padding:11px 12px;margin-top:12px;min-height:63px}.drawer strong{color:var(--mint);display:block;line-height:1.2}.drawer p{line-height:1.32;color:#d7d7e5;margin-top:3px}.drawer.pop{animation:pop .27s ease-out}@keyframes pop{50%{transform:scale(1.018);background:#403755}}
+.receipt{margin-top:15px;background:var(--paper);color:#24263b;border-radius:10px;padding:14px;box-shadow:0 4px 0 #ceccb6}.receipt p{margin-top:8px;line-height:1.42}.receipt .mono{color:#50457c}.receipt hr{border:0;border-top:1px dashed #81818a}.intro p{margin-top:12px}.intro .actions{margin-top:17px}.intro .subtitle{max-width:39ch}.summary{margin-bottom:14px}.hint{color:var(--soft);margin-top:7px;line-height:1.3;font-size:.83rem}
+@media(prefers-reduced-motion:reduce){.drawer.pop{animation:none}}
+</style>
+</head>
+<body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a>
+<main>
+<header><span>MOON MART</span><span>OPEN PAST BEDTIME</span></header>
+<div class="content">
+<section id="intro" class="intro">
+  <div class="display"><h1>The Midnight Vending Machine</h1><p class="subtitle" id="intro-copy">The machine is haunted. The customers are picky. Somehow, you’re in charge.</p></div>
+  <p>Read the order, tap two ingredients, and see what drops. Serve five weird customers to get your night-shift receipt.</p>
+  <div class="actions"><button class="primary" id="start">Clock in</button></div>
+</section>
+<section id="game" hidden>
+  <div class="display"><p class="mono" id="mode-label">Night shift</p><h2 tabindex="-1" id="game-title">What’s the order?</h2><div class="toolbar mono"><span id="progress"></span><strong id="score"></strong></div></div>
+  <div class="order"><div class="face" id="face" aria-hidden="true"></div><div><p class="mono" id="customer"></p><p id="clue"></p></div></div>
+  <div class="slots" aria-label="Vending machine ingredients" id="slots"></div>
+  <p class="choice-count" id="selection">Pick two ingredients.</p>
+  <div class="actions"><button class="primary" id="vend" disabled>Make it</button><button class="secondary" id="hint">Clue</button><button class="secondary" id="continue" hidden>Next customer</button></div>
+  <p class="hint" id="hint-text" role="status" hidden></p>
+  <div class="drawer" id="drawer" role="status"><strong id="product">Delivery slot</strong><p id="reaction">It’s making a suspicious humming noise.</p></div>
+</section>
+<section id="finish" hidden>
+  <div class="display summary"><p class="mono">Shift complete</p><h2 id="result-title" tabindex="-1"></h2><p class="subtitle" id="result-copy"></p></div>
+  <div class="receipt"><p class="mono">Moon Mart · Staff receipt</p><p id="receipt-score"></p><hr><p id="receipt-note"></p></div>
+  <div class="actions"><button class="primary" id="again">New shift</button><button class="secondary" id="chaos">Free mix</button></div>
+</section>
+</div>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const ingredients = [
+  ['ice','🧊','Ice'],['coffee','☕','Coffee'],['pickle','🥒','Pickle'],['glitter','✨','Glitter'],
+  ['sock','🧦','Sock'],['moon','🌙','Moon dust'],['toast','🍞','Toast'],['ghost','👻','Ghost']
+];
+const recipes = {
+  'coffee+ice':['🧊','Iced Coffee With a Grudge'],
+  'coffee+ghost':['☕','Espresso Yourself, From Beyond'],
+  'coffee+pickle':['🥒','The Dill-atte'],
+  'coffee+glitter':['✨','An Espresso With a Publicist'],
+  'coffee+sock':['🧦','One Extremely Questionable Cold Brew Filter'],
+  'coffee+moon':['🌙','12:01 a.m. Moonspresso'],
+  'coffee+toast':['🍞','Breakfast on a Technicality'],
+  'ghost+ice':['🧊','Paranormal Popsicle'],
+  'ghost+pickle':['👻','The Pickle That Goes Boo'],
+  'ghost+glitter':['✨','Disco Poltergeist'],
+  'ghost+sock':['🧦','The Missing Sock’s Revenge'],
+  'ghost+moon':['🌙','A Séance Under Warranty'],
+  'ghost+toast':['👻','The Toastergeist'],
+  'glitter+ice':['✨','Disco Ice That Won’t Shut Up'],
+  'ice+pickle':['🥒','Dill Chills'],
+  'ice+sock':['🧦','A Foot-Flavored Popsicle'],
+  'ice+moon':['🌙','An Ice Cube With Tides'],
+  'ice+toast':['🍞','Extremely Literal Cold Toast'],
+  'glitter+pickle':['✨','Pageant Pickle'],
+  'pickle+sock':['🥒','The Dill Sock Incident'],
+  'moon+pickle':['🌙','A Dill Pickle From Space'],
+  'pickle+toast':['🍞','A Sandwich Missing Its Entire Point'],
+  'glitter+sock':['🧦','Single Sock, Main Character Edition'],
+  'glitter+moon':['🌙','The Universe’s Lost Earring'],
+  'glitter+toast':['🍞','Toast That Thinks It’s a Birthday Cake'],
+  'moon+sock':['🧦','One Small Sock for Humankind'],
+  'sock+toast':['🍞','A Toaster Fire Drill'],
+  'moon+toast':['🌙','Toast With a Dark Side']
+};
+const orders = [
+  {face:'🧛',name:'Vampire on a break',clue:'Caffeine, please. Make it cold enough to match my personality.',pair:'coffee+ice',hint:'Start with coffee. His personality is ice cold.',win:'Finally, a liquid that won’t start rumors.'},
+  {face:'🪩',name:'Disco witch',clue:'I need something that haunts people and sparkles under a disco ball.',pair:'ghost+glitter',hint:'One ingredient says boo. The other says look at me.',win:'Perfect. It already knows the choreography.'},
+  {face:'👽',name:'Alien with a fake ID',clue:'A crunchy, briny snack from somewhere off this planet, please.',pair:'moon+pickle',hint:'A pickle is the snack. Look up for the other half.',win:'Tastes like home. Please don’t ask about the ID.'},
+  {face:'🐸',name:'Frog in a bow tie',clue:'I want something briny that could also win a beauty pageant.',pair:'glitter+pickle',hint:'Add sparkle to the thing that comes in a jar.',win:'She’s beauty, she’s brine.'},
+  {face:'🦝',name:'Raccoon food critic',clue:'I want toast so haunted it can write its own Yelp review.',pair:'ghost+toast',hint:'Pair breakfast with a ghost.',win:'Five stars. The toast reviewed itself.'},
+  {face:'🧙',name:'Wizard with cold feet',clue:'My missing sock needs to come out of the laundry looking famous.',pair:'glitter+sock',hint:'A sock plus something that gets everywhere.',win:'I can only find one, but frankly it’s doing enough.'},
+  {face:'🛸',name:'Sleepy astronaut',clue:'Put something from the moon in my coffee. I’m trying to stay up for reentry.',pair:'coffee+moon',hint:'Coffee first. The second ingredient comes from the moon.',win:'Now I can see time. That seems bad.'},
+  {face:'💀',name:'Skeleton with a sweet tooth',clue:'Something frozen that’ll scare the living out of me.',pair:'ghost+ice',hint:'Ice makes it cold. A ghost makes it spooky.',win:'Chilled me right to the bones. All of them.'}
+];
+const failed = ['I paid imaginary money for this?', 'You’re lucky this place has no manager.', 'I’m giving it a one-star Yelp review with three heart emojis.'];
+const recipient = new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const name = recipient && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(recipient) ? recipient : '';
+if (name) get('intro-copy').textContent = name + ', the machine is haunted. The customers are picky. Somehow, you’re in charge.';
+const views = ['intro','game','finish'];
+const selected = new Set();
+let queue = [];
+let round = 0;
+let score = 0;
+let free = false;
+let submitted = false;
+let lastOrder = null;
+let previousQueue = [];
+
+const buttons = ingredients.map(([id, icon, label]) => {
+  const button = document.createElement('button');
+  const emoji = document.createElement('span');
+  emoji.textContent = icon;
+  emoji.setAttribute('aria-hidden','true');
+  button.className = 'slot';
+  button.append(emoji,label);
+  button.addEventListener('click',() => {
+    if (selected.has(id)) selected.delete(id);
+    else {
+      if (selected.size === 2) selected.delete(selected.values().next().value);
+      selected.add(id);
+    }
+    updateSelection();
+  });
+  get('slots').append(button);
+  return [id,button];
+});
+function show(view) {
+  for (const id of views) get(id).hidden = id !== view;
+  get(view).querySelector('h2')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function updateSelection() {
+  for (const [id,button] of buttons) {
+    button.setAttribute('aria-pressed',String(selected.has(id)));
+    button.disabled = submitted;
+  }
+  get('selection').textContent = selected.size + ' / 2 ingredients selected';
+  get('vend').disabled = selected.size !== 2 || submitted;
+}
+function shuffle(items) {
+  const result = [...items];
+  for (let index=result.length-1; index>0; index--) {
+    const next = Math.floor(Math.random()*(index+1));
+    [result[index],result[next]] = [result[next],result[index]];
+  }
+  return result;
+}
+function start() {
+  const available = shuffle(orders);
+  const unseen = available.filter(order => !previousQueue.includes(order));
+  queue = [...unseen,...available.filter(order => previousQueue.includes(order))].slice(0,5);
+  if (queue[0] === lastOrder) [queue[0],queue[1]] = [queue[1],queue[0]];
+  previousQueue = queue;
+  lastOrder = queue[0];
+  round = 0;
+  score = 0;
+  free = false;
+  renderOrder();
+  show('game');
+}
+function renderOrder() {
+  const order = queue[round];
+  selected.clear();
+  submitted = false;
+  get('mode-label').textContent = free ? 'After hours' : 'Night shift';
+  get('game-title').textContent = free ? 'Free mix' : 'What’s the order?';
+  get('progress').textContent = free ? 'No customers' : 'Order ' + (round+1) + ' / ' + queue.length;
+  get('score').textContent = free ? '28 possible mixes' : score + ' served';
+  get('face').textContent = free ? '🌙' : order.face;
+  get('customer').textContent = free ? 'Machine is yours' : order.name;
+  get('clue').textContent = free ? 'Try any pair and see what comes out.' : order.clue;
+  get('hint').hidden = free;
+  get('hint-text').hidden = true;
+  get('hint-text').textContent = '';
+  get('vend').hidden = false;
+  get('continue').hidden = true;
+  get('product').textContent = 'Delivery slot';
+  get('reaction').textContent = 'It’s making a suspicious humming noise.';
+  updateSelection();
+}
+function dispense() {
+  if (selected.size !== 2 || submitted) return;
+  const key = [...selected].sort().join('+');
+  const [icon,product] = recipes[key];
+  const order = queue[round];
+  const success = !free && order.pair === key;
+  get('product').textContent = icon + ' ' + product;
+  get('reaction').textContent = free ? 'Whatever that is, the machine says it’s food-safe-ish.' : success ? order.win : failed[round%failed.length];
+  const drawer = get('drawer');
+  drawer.classList.remove('pop');
+  void drawer.offsetWidth;
+  drawer.classList.add('pop');
+  if (free) return;
+  submitted = true;
+  if (success) score++;
+  get('score').textContent = score + ' served';
+  get('vend').hidden = true;
+  get('continue').textContent = round+1 === queue.length ? 'Get my receipt' : 'Next customer';
+  get('continue').hidden = false;
+  updateSelection();
+  get('continue').focus({preventScroll:true});
+}
+function finish() {
+  const title = score === 5 ? 'Employee of the Night' : score >= 3 ? 'Certified Snack Witch' : 'A Threat to Vending';
+  get('result-title').textContent = title;
+  get('result-copy').textContent = score === 5 ? 'The machine is afraid of how good you are.' : 'Management has decided to call this “experimental.”';
+  get('receipt-score').textContent = score + ' / ' + queue.length + ' customers got exactly what they ordered.';
+  get('receipt-note').textContent = (name ? name + ', y' : 'Y') + 'our employee discount is one imaginary snack and my respect. Keep the receipt. 🧾';
+  show('finish');
+}
+get('start').addEventListener('click',start);
+get('again').addEventListener('click',start);
+get('vend').addEventListener('click',dispense);
+get('hint').addEventListener('click',() => {
+  get('hint-text').textContent = queue[round].hint;
+  get('hint-text').hidden = false;
+});
+get('continue').addEventListener('click',() => {
+  if (free) {
+    free = false;
+    finish();
+    return;
+  }
+  if (++round === queue.length) finish();
+  else {
+    renderOrder();
+    get('game-title').focus({preventScroll:true});
+  }
+});
+get('chaos').addEventListener('click',() => {
+  free = true;
+  renderOrder();
+  show('game');
+  get('continue').textContent = 'Back to receipt';
+  get('continue').hidden = false;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#752e48"><title>The Museum of Extremely Important Nonsense</title>
+<style>
+:root{--ink:#352033;--plum:#752e48;--paper:#fff7e4;--gold:#f4d487;--line:#48293c;font-family:system-ui,sans-serif;color:var(--ink);background:#f1d0c1}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;padding:23px 12px;display:grid;place-items:center;background:radial-gradient(ellipse at 70% 0,#fbe4cf,transparent 62%),#eed1c6}main{width:min(100%,630px);background:var(--paper);border:2px solid var(--line);border-radius:21px;overflow:hidden;box-shadow:6px 7px var(--line)}header{display:flex;justify-content:space-between;gap:10px;background:var(--plum);color:var(--paper);padding:12px 15px;font:750 .75rem/1.4 ui-monospace,monospace;letter-spacing:.03em}header span:last-child{text-align:right}.page{padding:22px clamp(13px,4vw,28px);text-align:center}h1,h2,h3,p{margin:0}h1,h2{font:800 clamp(2.2rem,8vw,3.65rem)/.98 Georgia,serif;letter-spacing:-.065em;text-wrap:balance;margin-inline:auto}h1{max-width:12ch}h2{font-size:clamp(1.85rem,7vw,2.8rem)}p{line-height:1.45}.copy{max-width:40ch;margin:12px auto 0;color:#654858}.actions{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:15px}button{font:750 .92rem/1.25 system-ui,sans-serif;color:var(--ink);min-height:44px;border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;cursor:pointer;background:#fff9e9}button:focus-visible{outline:3px solid #994976;outline-offset:2px}button:active:not(:disabled){translate:0 2px}button:disabled{opacity:.5;cursor:default}h2:focus,h3:focus{outline:none}.primary{background:var(--gold);box-shadow:3px 3px var(--line)}.facade{display:grid;place-items:center;width:118px;height:100px;border:2px solid var(--line);border-radius:55px 55px 9px 9px;background:repeating-linear-gradient(90deg,#f6d889 0 12px,#fff0c8 12px 24px);box-shadow:4px 4px var(--line);margin:0 auto 17px;font-size:2.6rem}.room-label{font:750 .76rem ui-monospace,monospace;color:var(--plum);margin-bottom:8px}.room-nav{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:14px auto}.room-nav button[aria-current=true]{background:#e7b5c4}.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:10px 0}.case{background:var(--wall,#ead2cf);position:relative;isolation:isolate;min-width:0;min-height:128px;display:grid;justify-items:center;align-content:end;gap:4px;overflow:hidden;box-shadow:inset 0 0 0 4px #fff9e045}.case:before{content:"";position:absolute;z-index:-1;inset:7px 16% 25%;background:linear-gradient(#fff5ccaa,transparent);clip-path:polygon(28% 0,72% 0,100% 100%,0% 100%)}.case i{font-style:normal;font-size:2.6rem}.case b{background:#fff5d8;border:1px solid #997356;border-radius:3px;padding:3px 4px;font:750 clamp(.68rem,2.8vw,.82rem) Georgia,serif}.case span{font-size:.67rem;color:#583748;min-height:1em}.guide{text-align:left;background:#fff0cb;border:1px solid #a77d5c;padding:12px;border-radius:10px;margin-top:10px}.guide h3{font:800 1.3rem Georgia,serif}.guide p{margin-top:6px}.guide button{margin-top:8px}.staff-door{background:#efcfda}.ticket{margin:17px auto 0;border:2px dashed var(--plum);background:#fae2a7;border-radius:9px;padding:14px;max-width:400px;text-align:left}.ticket strong{display:block;font:800 1.4rem Georgia,serif}.ticket p{margin-top:8px}.hint{font-size:.87rem;min-height:1.4em;margin:10px 0 0;color:#694353}
+</style></head><body>
+<a href="index.html" style="position:fixed;top:12px;left:12px;z-index:9999;background:#fff9ef;color:#382449;padding:7px 10px;border:1px solid #725c8f;border-radius:8px;font:700 14px system-ui;text-decoration:underline">All games</a><main>
+<header><span>◆ Museum admissions</span><span id="visitor">Guest pass</span></header>
+<div class="page">
+<section id="entry"><div class="facade" aria-hidden="true">🏛️</div><h1>The Museum of Extremely Important Nonsense</h1><p class="copy">Six priceless artifacts. One suspicious staff door. We were legally advised to call this an educational experience.</p><div class="actions"><button class="primary" id="enter">Let me in</button></div></section>
+<section id="museum" hidden><p class="room-label" id="room-label"></p><h2 id="room-title" tabindex="-1"></h2><nav class="room-nav" id="nav" aria-label="Museum rooms"></nav><div class="cases" id="cases"></div>
+<aside class="guide" id="guide" hidden><h3 tabindex="-1" id="exhibit-title"></h3><p id="exhibit-copy"></p><button id="listen" hidden>Play audio guide</button></aside>
+<p class="hint" id="seen" role="status"></p><div class="actions"><button class="staff-door" id="door">Suspicious staff door</button><button class="primary" id="shop" hidden>Visit the gift shop</button></div></section>
+<section id="finish" hidden><div class="facade" aria-hidden="true">🎟️</div><h2 tabindex="-1">Your souvenir ticket</h2><div class="ticket"><strong id="ticket-name">Honorary museum member</strong><p>Admission includes free entry to all future nonsense.</p><p>Thanks for being someone I can be this stupid with. I like that about us. ♡</p></div><div class="actions"><button id="back">Back to the exhibits</button></div></section>
+</div></main><script>
+const get=id=>document.getElementById(id);
+const raw=new URLSearchParams(location.hash.slice(1)).get('to')?.trim();
+const name=raw && /^[\p{L}][\p{L} .'-]{0,23}$/u.test(raw)?raw:'';
+if(name){get('visitor').textContent='Guest: '+name;get('ticket-name').textContent=name+', honorary museum member';}
+const rooms=[
+  {title:'Hall of Crumbs',short:'Crumbs',color:'#edccbd',objects:[
+    ['🍟','The Last Fry','Painted in oil. Fried in oil. Abandoned by everyone who said they weren’t hungry. The museum asks you to respect its privacy.'],
+    ['🧃','Juice Box, Unopened','This artifact commemorates the first person who pushed the straw straight through the back and then pretended it was a design flaw.']]},
+  {title:'Lost Property Wing',short:'Lost Property',color:'#d9d0e6',objects:[
+    ['🧦','The Sock That Left','It told its matching sock it needed to find itself. An anonymous source saw it at brunch.'],
+    ['🛒','The Shopping Cart With One Bad Wheel','In 1997, it chose a direction. In a bold artistic statement, it has never gone that direction.']]},
+  {title:'Department of Suspicion',short:'Suspicion',color:'#d9ddc5',objects:[
+    ['🐦','The Pigeon’s Pilot License','The pigeon took this photo itself and was offended that we requested a second form of identification.'],
+    ['🪞','Mirror With an Attitude','Notice the uneven frame. This is a reference to your front camera when it opens by accident.']]}
+];
+const visited=new Set();
+let room=0, audio='', secret=false, hasSpoken=false;
+const canSpeak='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
+const nav=rooms.map((item,index)=>{
+  const b=document.createElement('button');b.textContent=item.short;
+  b.addEventListener('click',()=>{room=index;renderRoom();get('room-title').focus();});
+  get('nav').append(b);return b;
+});
+function stopAudio(){if(canSpeak && hasSpoken)window.speechSynthesis.cancel();}
+function view(id){
+  stopAudio();
+  for(const name of ['entry','museum','finish'])get(name).hidden=name!==id;
+  get(id).querySelector('h2')?.focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function progress(){
+  const all=rooms.reduce((sum,r)=>sum+r.objects.length,0);
+  get('seen').textContent=visited.size+' / '+all+' exhibits explored'+(visited.size===all && !secret?' · The staff door is unlocked.':'');
+  get('shop').hidden=!secret;
+}
+function renderRoom(){
+  stopAudio();
+  const item=rooms[room];
+  get('room-label').textContent='Gallery '+(room+1)+' of '+rooms.length;
+  get('room-title').textContent=item.title;
+  get('guide').hidden=true;get('cases').replaceChildren();
+  nav.forEach((b,i)=>b.setAttribute('aria-current',String(i===room)));
+  for(const [index,[icon,label,note]] of item.objects.entries()){
+    const key=room+'-'+index;
+    const b=document.createElement('button');b.className='case';b.style.setProperty('--wall',item.color);
+    const art=document.createElement('i');art.textContent=icon;art.setAttribute('aria-hidden','true');
+    const title=document.createElement('b');title.textContent=label;
+    const marker=document.createElement('span');marker.textContent=visited.has(key)?'✓ Visited':'Tap to inspect';
+    b.append(art,title,marker);
+    b.addEventListener('click',()=>{visited.add(key);marker.textContent='✓ Visited';inspect(label,note);progress();});
+    get('cases').append(b);
+  }
+  progress();
+}
+function inspect(title,copy){
+  stopAudio();
+  get('exhibit-title').textContent=title;
+  get('exhibit-copy').textContent=copy;
+  get('guide').hidden=false;
+  audio=title+'. '+copy;
+  get('listen').hidden=!canSpeak;
+  get('exhibit-title').focus();
+}
+get('enter').addEventListener('click',()=>{renderRoom();view('museum');});
+get('listen').addEventListener('click',()=>{
+  stopAudio();
+  const guide=new window.SpeechSynthesisUtterance(audio);guide.rate=.9;
+  hasSpoken=true;window.speechSynthesis.speak(guide);
+});
+get('door').addEventListener('click',()=>{
+  const all=rooms.reduce((sum,r)=>sum+r.objects.length,0);
+  if(visited.size===all){
+    secret=true;
+    inspect('Secret exhibit: A really good laugh','Donated by '+(name||'a mysterious visitor')+'. On loan to anybody having a bad day. Management accidentally kept it for themselves.');
+  }else{
+    inspect('Authorized personnel only','A tiny voice behind the door says you need to see the other exhibits first. It sounds suspiciously like the pigeon.');
+  }
+  progress();
+});
+get('shop').addEventListener('click',()=>view('finish'));
+get('back').addEventListener('click',()=>view('museum'));
+</script></body></html>

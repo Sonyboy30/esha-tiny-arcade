@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Open a Window Somewhere Better</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:1.1rem;background:#eff1ee;color:#203731;font:1rem/1.45 system-ui}main{width:min(100%,46rem);margin:1rem auto}
+h1{font:400 clamp(2rem,6vw,4rem)/1 Georgia,serif;margin:.75rem 0}p{margin:.65rem 0}
+a{color:inherit}button{background:#fff9ea;color:inherit;font:700 1rem/1.2 system-ui;border:1px solid #294139;border-radius:.5rem;padding:.65rem .75rem;cursor:pointer}
+:focus-visible{outline:3px solid #dc643a;outline-offset:3px}
+.choices{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0}.choices [aria-pressed=true]{background:#233e35;color:white}
+.frame{border:clamp(7px,2vw,16px) solid #50392f;border-radius:14px 14px 4px 4px;box-shadow:0 8px #8a634b;background:#263d41;overflow:hidden}
+.scene{position:relative;display:grid;place-items:center;isolation:isolate;min-height:clamp(15rem,52vw,22rem);overflow:hidden}
+.scene::before,.scene::after{content:"";position:absolute;inset:0;pointer-events:none}
+.scene::before{z-index:-1}.scene::after{border:3px solid #ffffff35}
+.scene.chai{background:linear-gradient(#4c6777 67%,#283f47 67%)}
+.chai::before{background:repeating-linear-gradient(111deg,transparent 0 21px,#caeaff75 22px 24px,transparent 25px 49px);animation:rain 1.4s linear infinite}
+.scene.rooftop{background:linear-gradient(#887ba1,#eaa890 68%,#7b596d 68%);}
+.rooftop::before{inset:23% 0 auto;height:20%;border-bottom:2px solid #fff7;transform:rotate(-7deg)}
+.scene.beach{background:linear-gradient(#ffd5a8 44%,#5dabb6 44% 67%,#ede8bd 67%)}
+.beach::before{inset:47% 0 29%;background:repeating-linear-gradient(0deg,transparent 0 12px,#f2ffff88 13px 15px,transparent 16px 24px);transform:rotate(-3deg)}
+.prop{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.65rem,6vw,3.3rem);line-height:1}
+button.prop{z-index:1;border:1px solid #fff9;background:#fff4;padding:.18em;min-width:44px;min-height:44px}
+button.prop:hover,button.prop:focus-visible{background:#fff9}
+.latch{box-shadow:0 4px #0005}.note{margin:.9rem 0 0;padding:1rem;background:#fff7db;border-radius:.55rem;min-height:4.7rem}
+@keyframes rain{to{background-position:51px 0}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body><main>
+<a href="index.html">All games</a>
+<h1>Open a Window Somewhere Better</h1>
+<p>Pick a view, lift the latch, and tap the one thing that looks a little suspicious.</p>
+<div class="choices" aria-label="Window views"></div>
+<div class="frame"><div class="scene" id="scene"></div></div>
+<p class="note" id="note" role="status"></p>
+</main>
+<script>
+const views = [
+  {key:'chai', name:'Rainy chai shop', clue:'Somebody left a tiny umbrella in a very unusual place.', props:[['☕',22,69],['🪴',77,75],['🫖',37,73],['🥄',58,80],['🌂',43,51,'Cocktail umbrella']], note:'The tea has a tiny umbrella. It refuses to admit that it’s raining inside. — P.S. Stay here until the chai goes cold if you want.'},
+  {key:'rooftop', name:'Dancing laundry', clue:'One thing on the clothesline has more than two legs.', props:[['👕',23,46],['🧦',68,39],['🌇',12,75],['🪴',83,77],['🐙',49,43,'Octopus on the clothesline']], note:'That octopus is drying all eight socks at once. Three of them aren’t even his. — P.S. The rooftop is yours until the streetlights come on.'},
+  {key:'beach', name:'Crab beach', clue:'You had a chair. Somebody tiny has claimed it.', props:[['🌴',15,62],['🐚',68,83],['⛵',73,54],['🪑',46,76],['🦀',46,62,'Crab in your chair']], note:'The crab says he booked the chair under “Esha.” He is keeping it until checkout. — P.S. There’s room on the sand beside him.'}
+];
+const scene = document.querySelector('#scene');
+const note = document.querySelector('#note');
+const choices = document.querySelector('.choices');
+const found = new Set();
+let current = views[0];
+
+function choose(view, open = false) {
+  current = view;
+  for (const button of choices.children) button.setAttribute('aria-pressed', String(button.dataset.view === view.key));
+  scene.replaceChildren();
+  scene.className = open ? 'scene ' + view.key : 'scene';
+  if (!open) {
+    note.textContent = 'The window is shut. What’s on the other side?';
+    const latch = document.createElement('button');
+    latch.className = 'latch';
+    latch.textContent = 'Lift the latch';
+    latch.onclick = () => choose(view, true);
+    scene.append(latch);
+    return;
+  }
+  note.textContent = found.has(view.key) ? view.note : view.clue;
+  for (const [symbol, left, top, label] of view.props) {
+    const prop = document.createElement(label ? 'button' : 'span');
+    prop.textContent = symbol;
+    prop.className = 'prop';
+    prop.style.left = left + '%';
+    prop.style.top = top + '%';
+    if (label) {
+      prop.setAttribute('aria-label', label);
+      prop.onclick = () => {
+        found.add(view.key);
+        note.textContent = view.note + (found.size === views.length ? ' You found all three windowsill notes.' : '');
+      };
+    } else {
+      prop.setAttribute('aria-hidden', 'true');
+    }
+    scene.append(prop);
+    if (label) prop.focus({preventScroll:true});
+  }
+}
+for (const view of views) {
+  const button = document.createElement('button');
+  button.textContent = view.name;
+  button.dataset.view = view.key;
+  button.onclick = () => choose(view);
+  choices.append(button);
+}
+choose(current);
+</script></body></html>
